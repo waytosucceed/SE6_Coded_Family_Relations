@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+    <title>Coded Family Relations</title>
+    <link rel="icon" type="image/x-icon" href="./assets/Logo_last.png" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: url("assets/Backgrounds.png");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            object-fit: cover;
+            min-height: 100vh;
+        }
+
+        #heading {
+            text-align: center;
+            background-color: whitesmoke;
+            padding: 5px 20px;
+            margin: 10px auto;
+            color: black;
+            font-size: 2em;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            width: fit-content;
+            border-radius: 10px;
+        }
+
+        /* ───────────────────────────────────────────────
+           SHARED LAYOUT WRAPPER
+        ─────────────────────────────────────────────── */
+        .activity {
+            margin: 15px auto;
+            padding: 0 2%;
+            display: flex;
+            gap: 2%;
+            align-items: flex-start;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 100px;
+            flex-shrink: 0;
+            height: fit-content;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .questionButtons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .qBtn {
+            padding: 12% 9%;
+            border: none;
+            border-radius: 10px;
+            background-color: #f5f5f5;
+            color: black;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 85%;
+            text-align: center;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .qBtn:hover {
+            background-color: #e8e8e8;
+            transform: translateY(-1px);
+            box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        .qBtn.active {
+            background-color: #f5f5f5;
+            box-shadow: none;
+            border: 3px solid #000;
+            transform: translateY(2px);
+        }
+
+        /* ── Shared panel base ── */
+        .storySection,
+        .questionContainer {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+        }
+
+        /* ── Scrollbar ── */
+        .storySection::-webkit-scrollbar,
+        .questionContainer::-webkit-scrollbar { width: 10px; }
+        .storySection::-webkit-scrollbar-track,
+        .questionContainer::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .storySection::-webkit-scrollbar-thumb,
+        .questionContainer::-webkit-scrollbar-thumb { background: #667eea; border-radius: 10px; }
+        .storySection::-webkit-scrollbar-thumb:hover,
+        .questionContainer::-webkit-scrollbar-thumb:hover { background: #764ba2; }
+
+        /* ───────────────────────────────────────────────
+           LAYOUT A  — Story on left, Q+Options on right
+           Activated when data item has a `story` field
+        ─────────────────────────────────────────────── */
+        .activity.layout-story .storySection {
+            flex: 0 0 40%;
+            padding: 15px 30px;
+            max-height: 70vh;
+            min-height: 60vh;
+        }
+
+        .activity.layout-story .storySection .storyContent {
+            font-size: 1.5em;
+            color: #333;
+        }
+
+        .activity.layout-story .storySection .storyContent p {
+            margin-bottom: 15px;
+        }
+
+        .activity.layout-story .questionSection {
+            flex: 0 0 50%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity.layout-story .questionContainer {
+            padding: 15px 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 70vh;
+            min-height: 70vh;
+        }
+
+        .activity.layout-story .questionText {
+            font-size: 1.2em;
+            margin-bottom: 8px;
+            color: #333;
+            line-height: 1.4;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .activity.layout-story .optionGrid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+            flex: 1;
+        }
+
+        .activity.layout-story .optionBtn {
+            padding: 15px 20px;
+            font-size: 1.3em;
+        }
+
+        /* ───────────────────────────────────────────────
+           LAYOUT B  — Question on left, Options on right
+           Activated when data item has NO `story` field
+        ─────────────────────────────────────────────── */
+        .activity.layout-simple .storySection {
+            flex: 0 0 48%;
+            padding: 30px;
+            max-height: 70vh;
+            min-height: 70vh;
+        }
+
+        .activity.layout-simple .storySection .storyContent {
+            font-size: 1.4em;
+            color: #333;
+        }
+
+        .activity.layout-simple .questionSection {
+            flex: 0 0 42%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity.layout-simple .questionContainer {
+            padding: 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 70vh;
+            min-height: 70vh;
+        }
+
+        .activity.layout-simple .questionText {
+            display: none; /* question text already shown in left panel */
+        }
+
+        .activity.layout-simple .optionGrid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .activity.layout-simple .optionBtn {
+            padding: 20px;
+            font-size: 1.3em;
+        }
+
+        /* ── Shared option button styles ── */
+        .optionBtn {
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+        }
+
+        .optionBtn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .optionBtn.correct {
+            background: #d4edda;
+            border-color: #4CAF50;
+            color: #155724;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .optionBtn.incorrect {
+            background: #f8d7da;
+            border-color: #f44336;
+            color: #721c24;
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        /* ── Feedback + Next ── */
+        .feedbackSection {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .feedbackText {
+            font-size: 1.2em;
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .emoji { font-size: 1.5em; margin-right: 10px; }
+
+        .nextBtn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nextBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        /* ── Final screen ── */
+        .finalScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-radius: 20px;
+            color: white;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        /* ── Full-screen on complete ── */
+        .fullscreen-final .sidebar,
+        .fullscreen-final .storySection { display: none !important; }
+        .fullscreen-final .questionSection { flex: 0 0 100% !important; max-width: 100% !important; }
+        .fullscreen-final .questionContainer { max-height: none; height: 70vh; }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header" style="width:auto;box-shadow:5px 5px 10px rgb(0,0,0);padding-bottom:10px;background-color:white;">
+        <img src="./assets/Logo.png" width="5%" style="float:left;margin-top:25px;text-align:left" class="img-responsive" />
+        <span>
+            <img src="./assets/header.png" width="30%" class="img-responsive" style="text-align:left" />
+        </span>
+    </div>
+
+    <!-- Audio -->
+    <audio id="correctSound" src="assets/points.mp3" preload="auto"></audio>
+    <audio id="wrongSound"   src="assets/fail.mp3"   preload="auto"></audio>
+
+    <!-- Page title (updated dynamically) -->
+    <div><p id="heading">Coded Family Relations</p></div>
+
+    <!-- Main layout -->
+    <div class="activity" id="activityWrapper">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="questionButtons" id="questionButtons"></div>
+        </div>
+
+        <!-- Left panel (story text OR question text) -->
+        <div class="storySection" id="storySection">
+            <div class="storyContent" id="storyContent"></div>
+        </div>
+
+        <!-- Right panel (question + options OR options only) -->
+        <div class="questionSection">
+            <div class="questionContainer">
+                <div id="questionContent" class="questionContent"></div>
+                <div class="finalScreen" id="finalScreen" style="display:none;">
+                    <div>
+                        <h2>🎉 Well Done!</h2>
+                        <p>You've completed all questions!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════
+           DATA — paste your question arrays here.
+           Items WITH a `story` key  → Layout A (story left, Q+options right)
+           Items WITHOUT a `story`   → Layout B (question left, options right)
+        ═══════════════════════════════════════ */
+        let data = [
+  {
+    "questionNo": "Q1",
+    "story": "Use the following code to determine the family relationships:<br><br><b>A + B</b> → A is the son of B<br><b>A − B</b> → A is the wife of B<br><b>A × B</b> → A is the brother of B<br><b>A ÷ B</b> → A is the mother of B<br><b>A = B</b> → A is the sister of B",
+    "question": "What relationship is indicated by the expression P + R − Q?",
+    "options": [
+      "Q is the father of P",
+      "Q is the son of P",
+      "Q is the uncle of P",
+      "Q is the brother of P"
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q2",
+    "story": "Use the following code to determine the family relationships:<br><br><b>A + B</b> → A is the son of B<br><b>A − B</b> → A is the wife of B<br><b>A × B</b> → A is the brother of B<br><b>A ÷ B</b> → A is the mother of B<br><b>A = B</b> → A is the sister of B",
+    "question": "What does the expression P × R ÷ Q represent?",
+    "options": [
+      "P is the brother of R",
+      "P is the father of Q",
+      "P is the uncle of Q",
+      "P is the nephew of Q"
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q3",
+    "story": "Use the following code to determine the family relationships:<br><br><b>A + B</b> → A is the son of B<br><b>A − B</b> → A is the wife of B<br><b>A × B</b> → A is the brother of B<br><b>A ÷ B</b> → A is the mother of B<br><b>A = B</b> → A is the sister of B",
+    "question": "What relationship is described by P = R + Q?",
+    "options": [
+      "P is the aunt of Q",
+      "P is the daughter of Q",
+      "P is the niece of Q",
+      "P is the sister of Q"
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q4",
+    "story": "Use the following code to determine the family relationships:<br><br><b>A + B</b> → A is the son of B<br><b>A − B</b> → A is the wife of B<br><b>A × B</b> → A is the brother of B<br><b>A ÷ B</b> → A is the mother of B<br><b>A = B</b> → A is the sister of B",
+    "question": "What conclusion can be drawn from P = R ÷ Q?",
+    "options": [
+      "P is the aunt of Q",
+      "P is the sister of Q",
+      "Q is the aunt of P",
+      "Q is the daughter of P"
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q5",
+    "question": "Suppose the following symbols represent family relationships:<br><br><b>P + Q</b> → P is the brother of Q<br><b>P − Q</b> → P is the mother of Q<br><b>P × Q</b> → P is the sister of Q<br>Which expression indicates that M is the maternal uncle of R?",
+    "options": [
+      "M + K + R",
+      "M − R + K",
+      "M + K − R",
+      "M + K × R"
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q6",
+    "question": "Let the symbols represent the following relationships:<br><br><b>A + B</b> → A is the brother of B<br><b>A ÷ B</b> → A is the father of B<br><b>A × B</b> → A is the sister of B<br>Which of the following expressions shows that M is the uncle of P?",
+    "options": [
+      "N × P + M",
+      "M + S + R + P",
+      "M + N × P",
+      "M + K ÷ P"
+    ],
+    "correct": 3
+  },
+  {
+    "questionNo": "Q7",
+    "story": "Use the following family relation code to answer the question:<br><br><b>A + B</b> → A is the daughter of B<br><b>A × B</b> → A is the son of B<br><b>A − B</b> → A is the wife of B",
+    "question": "If the expression P × Q − S represents a family relationship, which of the following statements is true?",
+    "options": [
+      "S is the wife of Q",
+      "S is the father of P",
+      "P is the daughter of Q",
+      "Q is the father of P"
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q8",
+    "story": "Use the following family relation code to answer the question:<br><br><b>A + B</b> → A is the daughter of B<br><b>A × B</b> → A is the son of B<br><b>A − B</b> → A is the wife of B",
+    "question": "If the expression T − S × B − M represents a family relationship, which of the following statements is incorrect?",
+    "options": [
+      "B is the mother of S",
+      "M is the husband of B",
+      "T is the wife of S",
+      "S is the daughter of B"
+    ],
+    "correct": 3
+  },
+  {
+    "questionNo": "Q9",
+    "story": "Use the following family relation code to answer the question:<br><br><b>A + B</b> → A is the daughter of B<br><b>A × B</b> → A is the son of B<br><b>A − B</b> → A is the wife of B",
+    "question": "If the expression Z × T − S × U represents a family relationship, what is U's relationship to Z?",
+    "options": [
+      "Mother",
+      "Grandparent",
+      "Father",
+      "Cannot be determined"
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q10",
+    "question": "Let the symbols represent:<br><br><b>P × Q</b> → P is the sister of Q<br><b>P + Q</b> → P is the father of Q<br><b>P − Q</b> → P is the mother of Q<br>Which expression indicates S is the aunt of T?",
+    "options": [
+      "T × M + S",
+      "S + T × M",
+      "S × M + T",
+      "S × M + R − T"
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q11",
+    "question": "Use the following family relation code:<br><br><b>A + B</b> → A is the son of B<br><b>A − B</b> → A is the husband of B<br><b>A × B</b> → A is the sister of B<br>Which expression indicates Q is the maternal uncle of P?",
+    "options": [
+      "P + B − R × Q",
+      "P − B + R × Q",
+      "P + B × R − Q",
+      "P × B − R + Q"
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q12",
+    "question": "Use the following code to determine the family relationships and answer the question:<br><br><b>A + B</b> → mother<br><b>A ÷ B</b> → brother<br><b>A × B</b> → son<br><b>A − B</b> → daughter<br>Which expression indicates C is the niece of D?",
+    "options": [
+      "D − C",
+      "D × P − C",
+      "C − P ÷ D",
+      "P + D + C"
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q13",
+    "question": "Use the following code to determine the family relationships and answer the question:<br><br><b>X ○ Y</b> → X is the wife of Y<br><b>X • Y</b> → X is the son of Y<br><b>X □ Y</b> → X is the sister of Y<br>Which expression shows A is the daughter of B?",
+    "options": [
+      "A □ C • D ○ B",
+      "A ○ C □ D • B",
+      "A • C ○ D □ B",
+      "A □ C ○ D • B"
+    ],
+    "correct": 0
+  }
+
+        ];
+
+        /* ═══════════════════════════════════════
+           STATE
+        ═══════════════════════════════════════ */
+        let currentIndex = 0;
+        let selectedAnswer = null;
+
+        /* ═══════════════════════════════════════
+           INIT
+        ═══════════════════════════════════════ */
+        window.onload = () => {
+            renderButtons();
+            renderAll();
+        };
+
+        /* ═══════════════════════════════════════
+           LAYOUT SWITCH HELPER
+           Adds/removes layout-story / layout-simple
+           classes on the activity wrapper and shows/hides
+           the left panel accordingly.
+        ═══════════════════════════════════════ */
+        function applyLayout(hasStory) {
+            const wrapper = document.getElementById('activityWrapper');
+            const storySection = document.getElementById('storySection');
+
+            wrapper.classList.remove('layout-story', 'layout-simple');
+            wrapper.classList.add(hasStory ? 'layout-story' : 'layout-simple');
+
+            // Left panel is always visible; content differs by layout
+            storySection.style.display = 'block';
+        }
+
+        /* ═══════════════════════════════════════
+           RENDER SIDEBAR BUTTONS
+        ═══════════════════════════════════════ */
+        function renderButtons() {
+            const container = document.getElementById('questionButtons');
+            container.innerHTML = '';
+            data.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.innerText = item.questionNo;
+                btn.className = 'qBtn' + (index === currentIndex ? ' active' : '');
+                btn.onclick = () => {
+                    currentIndex = index;
+                    selectedAnswer = null;
+                    renderAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        /* ═══════════════════════════════════════
+           RENDER LEFT PANEL
+           Layout A → story text
+           Layout B → question text
+        ═══════════════════════════════════════ */
+        function renderLeftPanel() {
+            const storyContent = document.getElementById('storyContent');
+            const q = data[currentIndex];
+
+            if (q.story) {
+                // Layout A: show the passage
+                storyContent.innerHTML = q.story;
+            } else {
+                // Layout B: show the question prompt
+                storyContent.innerHTML = `<p style="font-size:1.5rem; text-align:left;">${q.question}</p>`;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           RENDER RIGHT PANEL
+        ═══════════════════════════════════════ */
+        function renderRightPanel() {
+            const questionContent = document.getElementById('questionContent');
+            const finalScreen    = document.getElementById('finalScreen');
+
+            if (currentIndex >= data.length) {
+                questionContent.style.display = 'none';
+                finalScreen.style.display = 'flex';
+                document.getElementById('activityWrapper').classList.add('fullscreen-final');
+                return;
+            }
+
+            const q = data[currentIndex];
+            let html = '';
+
+            // In Layout A show question text above options; in Layout B it's already on the left
+            if (q.story) {
+                html += `<h3 class="questionText">${q.question}</h3>`;
+            }
+
+            html += `<div class="optionGrid">`;
+            q.options.forEach((opt, idx) => {
+                html += `<button class="optionBtn" onclick="handleOptionClick(${idx})">${opt}</button>`;
+            });
+            html += `</div>`;
+            html += `<div class="feedbackSection">
+                        <p class="feedbackText" id="feedbackText"></p>
+                        <button class="nextBtn" id="nextBtn" style="display:none;" onclick="handleNext()">Next</button>
+                     </div>`;
+
+            questionContent.innerHTML = html;
+            questionContent.style.display = 'block';
+            finalScreen.style.display = 'none';
+        }
+
+        /* ═══════════════════════════════════════
+           MASTER RENDER (calls all three pieces)
+        ═══════════════════════════════════════ */
+        function renderAll() {
+            if (currentIndex >= data.length) {
+                renderRightPanel(); // shows final screen
+                return;
+            }
+            const q = data[currentIndex];
+            const hasStory = Boolean(q.story);
+            applyLayout(hasStory);
+            renderLeftPanel();
+            renderRightPanel();
+            renderButtons();
+        }
+
+        /* ═══════════════════════════════════════
+           OPTION CLICK HANDLER
+        ═══════════════════════════════════════ */
+        function handleOptionClick(index) {
+            if (selectedAnswer !== null) return;
+
+            selectedAnswer = index;
+            const q = data[currentIndex];
+            const feedback  = document.getElementById('feedbackText');
+            const nextBtn   = document.getElementById('nextBtn');
+            const optionBtns = document.querySelectorAll('.optionBtn');
+            const correctSound = document.getElementById('correctSound');
+            const wrongSound   = document.getElementById('wrongSound');
+
+            optionBtns.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (index === q.correct) {
+                correctSound.currentTime = 0;
+                correctSound.play();
+                optionBtns[index].classList.add('correct');
+                feedback.innerHTML = `<span class='emoji'>✅</span> Correct! Great job!`;
+                feedback.style.color = '#4CAF50';
+                nextBtn.innerText = currentIndex + 1 < data.length ? 'Next' : 'Finish';
+                nextBtn.style.display = 'block';
+            } else {
+                wrongSound.currentTime = 0;
+                wrongSound.play();
+                optionBtns[index].classList.add('incorrect');
+                feedback.innerHTML = `<span class='emoji'>❌</span> Try again!`;
+                feedback.style.color = '#f44336';
+                optionBtns.forEach((btn, idx) => {
+                    if (idx !== index) btn.style.pointerEvents = 'auto';
+                });
+                selectedAnswer = null;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           NEXT BUTTON
+        ═══════════════════════════════════════ */
+        function handleNext() {
+            currentIndex++;
+            selectedAnswer = null;
+            renderAll();
+        }
+    </script>
+</body>
+</html>
